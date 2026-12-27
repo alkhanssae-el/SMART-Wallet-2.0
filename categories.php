@@ -31,8 +31,12 @@ if (isset($_GET['delete'])) {
 // Add or update category
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
-    $name = $_POST['name'];
-    $description = $_POST['description'];
+    $name = trim($_POST['name']);
+    $description = trim($_POST['description']);
+
+    if ($name === '') {
+        die('Category name is required.');
+    }
 
     if (!empty($_POST['id'])) {
 

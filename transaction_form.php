@@ -8,6 +8,10 @@ $user_id = $_SESSION['user_id'];
 $transaction = null;
 $type = $_GET['type'] ?? 'income';
 
+if (!in_array($type, ['income', 'expense'])) {
+    exit('Invalid transaction type.');
+}
+
 // Get transaction if editing
 if (isset($_GET['id'])) {
 
@@ -24,13 +28,33 @@ if (isset($_GET['id'])) {
     $type = $transaction['type'];
 }
 
+// Get categories
+$sql = "SELECT * FROM categories WHERE user_id IS NULL OR user_id = ?";
+$stmt = $pdo->prepare($sql);
+$stmt->execute([$user_id]);
+$categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$category_ids = array_column($categories, 'id');
+
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     $amount = $_POST['amount'];
-    $description = $_POST['description'];
+    $description = trim($_POST['description']);
     $date = $_POST['date'];
     $category_id = $_POST['category_id'];
+
+    if (!is_numeric($amount) || $amount <= 0) {
+        exit('Please enter a valid amount.');
+    }
+
+    if ($description === '') {
+        exit('Description is required.');
+    }
+
+    if (!in_array($category_id, $category_ids)) {
+        exit('Invalid category.');
+    }
 
     if (!empty($_POST['id'])) {
 
@@ -39,27 +63,35 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 WHERE id = ? AND user_id = ?";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$amount, $description, $date, $category_id, $_POST['id'], $user_id]);
+        $stmt->execute([
+            $amount,
+            $description,
+            $date,
+            $category_id,
+            $_POST['id'],
+            $user_id
+        ]);
 
     } else {
 
-        $sql = "INSERT INTO transactions (amount, description, type, transaction_date, category_id, user_id)
+        $sql = "INSERT INTO transactions
+                (amount, description, type, transaction_date, category_id, user_id)
                 VALUES (?, ?, ?, ?, ?, ?)";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$amount, $description, $type, $date, $category_id, $user_id]);
-
+        $stmt->execute([
+            $amount,
+            $description,
+            $type,
+            $date,
+            $category_id,
+            $user_id
+        ]);
     }
 
     header('Location: ' . ($type == 'income' ? 'incomes.php' : 'expenses.php'));
     exit;
 }
-
-// Get categories
-$sql = "SELECT * FROM categories WHERE user_id IS NULL OR user_id = ?";
-$stmt = $pdo->prepare($sql);
-$stmt->execute([$user_id]);
-$categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 require_once 'includes/header.php';
 
@@ -72,7 +104,7 @@ require_once 'includes/header.php';
     <input type="hidden" name="id" value="<?php echo $transaction['id'] ?? ''; ?>">
 
     <label>Amount</label>
-    <input type="number" name="amount" step="0.01"
+    <input type="number" name="amount" step="0.01" min="0.01"
            value="<?php echo htmlspecialchars($transaction['amount'] ?? ''); ?>" required>
 
     <label>Description</label>

@@ -1,12 +1,5 @@
 USE money_tracker;
 
-
-INSERT INTO users (full_name, email, password)
-VALUES
-('Eve Brown', 'eve.brown@gmail.com', 'password.num.1'),
-('Adam Smith', 'adam.smith@gmail.com', 'password.num.2');
-
-
 INSERT INTO categories (name, description, user_id)
 VALUES
 ('Food', 'Groceries and restaurants', NULL),
