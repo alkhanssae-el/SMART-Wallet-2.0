@@ -32,6 +32,7 @@ $incomes = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <h3><?php echo htmlspecialchars($income['description']); ?></h3>
             <p>Amount: <?php echo htmlspecialchars($income['amount']); ?> DH</p>
             <p>Date: <?php echo htmlspecialchars($income['transaction_date']); ?></p>
+            <a href="transaction_form.php?id=<?php echo $income['id']; ?>">Edit</a>
         </div>
 
     <?php endforeach; ?>
