@@ -17,6 +17,17 @@ if (isset($_GET['edit'])) {
     $edit_category = $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
+// Delete category
+if (isset($_GET['delete'])) {
+
+    $sql = "DELETE FROM categories WHERE id = ? AND user_id = ?";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$_GET['delete'], $user_id]);
+
+    header('Location: categories.php');
+    exit;
+}
+
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
@@ -99,9 +110,8 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <p><?php echo htmlspecialchars($category['description'] ?? ''); ?></p>
 
             <?php if ($category['user_id'] == $user_id): ?>
-                <a href="categories.php?edit=<?php echo $category['id']; ?>">
-                    Edit
-                </a>
+                <a href="categories.php?edit=<?php echo $category['id']; ?>">Edit</a>
+                <a href="categories.php?delete=<?php echo $category['id']; ?>">Delete</a>
             <?php endif; ?>
 
         </div>
