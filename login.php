@@ -32,36 +32,28 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 }
 
+require_once 'includes/header.php';
+
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - SMART Wallet</title>
-</head>
-<body>
+<h2>Login</h2>
 
-    <h1>Login</h1>
+<form action="login.php" method="POST">
 
-    <form action="login.php" method="POST">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required>
 
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" required>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required>
 
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" required>
+    <button type="submit">Login</button>
 
-        <button type="submit">Login</button>
+</form>
 
-    </form>
+<?php if ($error != ''): ?>
+    <p><?php echo $error; ?></p>
+<?php endif; ?>
 
-    <?php if ($error != ''): ?>
-        <p><?php echo $error; ?></p>
-    <?php endif; ?>
+<p>Don't have an account? <a href="register.php">Register</a></p>
 
-    <p>Don't have an account? <a href="register.php">Register</a></p>
-
-</body>
-</html>
+<?php require_once 'includes/footer.php'; ?>

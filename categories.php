@@ -7,7 +7,7 @@ $user_id = $_SESSION['user_id'];
 
 $edit_category = null;
 
-// Check if the user wants to edit a category
+// Edit category
 if (isset($_GET['edit'])) {
 
     $sql = "SELECT * FROM categories WHERE id = ? AND user_id = ?";
@@ -28,7 +28,7 @@ if (isset($_GET['delete'])) {
     exit;
 }
 
-// Handle form submission
+// Add or update category
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     $name = $_POST['name'];
@@ -49,74 +49,64 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$name, $description, $user_id]);
-
     }
 
     header('Location: categories.php');
     exit;
 }
 
-// Get available categories
+// Get categories
 $sql = "SELECT * FROM categories WHERE user_id IS NULL OR user_id = ?";
 $stmt = $pdo->prepare($sql);
 $stmt->execute([$user_id]);
 
 $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+require_once 'includes/header.php';
+
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Categories</title>
-</head>
-<body>
+<h2>My Categories</h2>
 
-    <h1>My Categories</h1>
+<h2><?php echo $edit_category ? 'Edit Category' : 'Add a Category'; ?></h2>
 
-    <a href="dashboard.php">Dashboard</a>
+<form method="POST">
 
-    <h2><?php echo $edit_category ? 'Edit Category' : 'Add a Category'; ?></h2>
+    <input type="hidden" name="id"
+           value="<?php echo $edit_category['id'] ?? ''; ?>">
 
-    <form method="POST">
+    <label>Category Name</label>
+    <input type="text" name="name"
+           value="<?php echo htmlspecialchars($edit_category['name'] ?? ''); ?>"
+           required>
 
-        <input type="hidden" name="id"
-               value="<?php echo $edit_category['id'] ?? ''; ?>">
+    <label>Description</label>
+    <input type="text" name="description"
+           value="<?php echo htmlspecialchars($edit_category['description'] ?? ''); ?>">
 
-        <label>Category Name</label>
-        <input type="text" name="name"
-               value="<?php echo htmlspecialchars($edit_category['name'] ?? ''); ?>"
-               required>
+    <button type="submit">
+        <?php echo $edit_category ? 'Update Category' : 'Add Category'; ?>
+    </button>
 
-        <label>Description</label>
-        <input type="text" name="description"
-               value="<?php echo htmlspecialchars($edit_category['description'] ?? ''); ?>">
+</form>
 
-        <button type="submit">
-            <?php echo $edit_category ? 'Update Category' : 'Add Category'; ?>
-        </button>
+<h2>Available Categories</h2>
 
-    </form>
+<?php foreach ($categories as $category): ?>
 
-    <h2>Available Categories</h2>
+    <div>
 
-    <?php foreach ($categories as $category): ?>
+        <h3><?php echo htmlspecialchars($category['name']); ?></h3>
 
-        <div>
+        <p><?php echo htmlspecialchars($category['description'] ?? ''); ?></p>
 
-            <h3><?php echo htmlspecialchars($category['name']); ?></h3>
+        <?php if ($category['user_id'] == $user_id): ?>
+            <a href="categories.php?edit=<?php echo $category['id']; ?>">Edit</a>
+            <a href="categories.php?delete=<?php echo $category['id']; ?>">Delete</a>
+        <?php endif; ?>
 
-            <p><?php echo htmlspecialchars($category['description'] ?? ''); ?></p>
+    </div>
 
-            <?php if ($category['user_id'] == $user_id): ?>
-                <a href="categories.php?edit=<?php echo $category['id']; ?>">Edit</a>
-                <a href="categories.php?delete=<?php echo $category['id']; ?>">Delete</a>
-            <?php endif; ?>
+<?php endforeach; ?>
 
-        </div>
-
-    <?php endforeach; ?>
-
-</body>
-</html>
+<?php require_once 'includes/footer.php'; ?>

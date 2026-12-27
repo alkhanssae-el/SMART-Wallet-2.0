@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $date = $_POST['date'];
     $category_id = $_POST['category_id'];
 
-    if (isset($_POST['id']) && $_POST['id'] != '') {
+    if (!empty($_POST['id'])) {
 
         $sql = "UPDATE transactions
                 SET amount = ?, description = ?, transaction_date = ?, category_id = ?
@@ -61,59 +61,52 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute([$user_id]);
 $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+require_once 'includes/header.php';
+
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title><?php echo $transaction ? 'Edit' : 'Add'; ?> <?php echo ucfirst($type); ?></title>
-</head>
-<body>
+<h2><?php echo $transaction ? 'Edit' : 'Add'; ?> <?php echo ucfirst($type); ?></h2>
 
-    <h1><?php echo $transaction ? 'Edit' : 'Add'; ?> <?php echo ucfirst($type); ?></h1>
+<form method="POST">
 
-    <form method="POST">
+    <input type="hidden" name="id" value="<?php echo $transaction['id'] ?? ''; ?>">
 
-        <input type="hidden" name="id" value="<?php echo $transaction['id'] ?? ''; ?>">
+    <label>Amount</label>
+    <input type="number" name="amount" step="0.01"
+           value="<?php echo htmlspecialchars($transaction['amount'] ?? ''); ?>" required>
 
-        <label>Amount</label>
-        <input type="number" name="amount" step="0.01"
-               value="<?php echo htmlspecialchars($transaction['amount'] ?? ''); ?>" required>
+    <label>Description</label>
+    <input type="text" name="description"
+           value="<?php echo htmlspecialchars($transaction['description'] ?? ''); ?>" required>
 
-        <label>Description</label>
-        <input type="text" name="description"
-               value="<?php echo htmlspecialchars($transaction['description'] ?? ''); ?>" required>
+    <label>Date</label>
+    <input type="date" name="date"
+           value="<?php echo htmlspecialchars($transaction['transaction_date'] ?? ''); ?>" required>
 
-        <label>Date</label>
-        <input type="date" name="date"
-               value="<?php echo htmlspecialchars($transaction['transaction_date'] ?? ''); ?>" required>
+    <label>Category</label>
+    <select name="category_id" required>
 
-        <label>Category</label>
-        <select name="category_id" required>
+        <?php foreach ($categories as $category): ?>
 
-            <?php foreach ($categories as $category): ?>
+            <option value="<?php echo $category['id']; ?>"
+                <?php if (($transaction['category_id'] ?? '') == $category['id']) echo 'selected'; ?>>
 
-                <option value="<?php echo $category['id']; ?>"
-                    <?php if (($transaction['category_id'] ?? '') == $category['id']) echo 'selected'; ?>>
+                <?php echo htmlspecialchars($category['name']); ?>
 
-                    <?php echo htmlspecialchars($category['name']); ?>
+            </option>
 
-                </option>
+        <?php endforeach; ?>
 
-            <?php endforeach; ?>
+    </select>
 
-        </select>
+    <button type="submit">
+        <?php echo $transaction ? 'Update' : 'Add'; ?> <?php echo ucfirst($type); ?>
+    </button>
 
-        <button type="submit">
-            <?php echo $transaction ? 'Update' : 'Add'; ?> <?php echo ucfirst($type); ?>
-        </button>
+</form>
 
-    </form>
+<a href="<?php echo $type == 'income' ? 'incomes.php' : 'expenses.php'; ?>">
+    Back
+</a>
 
-    <a href="<?php echo $type == 'income' ? 'incomes.php' : 'expenses.php'; ?>">
-        Back
-    </a>
-
-</body>
-</html>
+<?php require_once 'includes/footer.php'; ?>

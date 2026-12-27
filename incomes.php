@@ -53,72 +53,64 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute([$user_id]);
 $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+require_once 'includes/header.php';
+
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>My Incomes</title>
-</head>
-<body>
+<h2>My Incomes</h2>
 
-    <h1>My Incomes</h1>
+<a href="transaction_form.php?type=income">Add Income</a>
 
-    <a href="dashboard.php">Dashboard</a>
-    <a href="transaction_form.php?type=income">Add Income</a>
+<h2>Search and Filter</h2>
 
-    <h2>Search and Filter</h2>
+<form method="GET">
 
-    <form method="GET">
+    <input type="text" name="search"
+           placeholder="Search description"
+           value="<?php echo htmlspecialchars($search); ?>">
 
-        <input type="text" name="search"
-               placeholder="Search description"
-               value="<?php echo htmlspecialchars($search); ?>">
+    <select name="category_id">
+        <option value="">All Categories</option>
 
-        <select name="category_id">
-            <option value="">All Categories</option>
+        <?php foreach ($categories as $category): ?>
+            <option value="<?php echo $category['id']; ?>"
+                <?php if ($category_id == $category['id']) echo 'selected'; ?>>
+                <?php echo htmlspecialchars($category['name']); ?>
+            </option>
+        <?php endforeach; ?>
 
-            <?php foreach ($categories as $category): ?>
-                <option value="<?php echo $category['id']; ?>"
-                    <?php if ($category_id == $category['id']) echo 'selected'; ?>>
-                    <?php echo htmlspecialchars($category['name']); ?>
-                </option>
-            <?php endforeach; ?>
+    </select>
 
-        </select>
+    <label>From:</label>
+    <input type="date" name="start_date" value="<?php echo htmlspecialchars($start_date); ?>">
 
-        <label>From:</label>
-        <input type="date" name="start_date" value="<?php echo htmlspecialchars($start_date); ?>">
+    <label>To:</label>
+    <input type="date" name="end_date" value="<?php echo htmlspecialchars($end_date); ?>">
 
-        <label>To:</label>
-        <input type="date" name="end_date" value="<?php echo htmlspecialchars($end_date); ?>">
+    <select name="sort">
+        <option value="date" <?php if ($sort == 'date') echo 'selected'; ?>>Newest first</option>
+        <option value="amount" <?php if ($sort == 'amount') echo 'selected'; ?>>Highest amount</option>
+    </select>
 
-        <select name="sort">
-            <option value="date" <?php if ($sort == 'date') echo 'selected'; ?>>Newest first</option>
-            <option value="amount" <?php if ($sort == 'amount') echo 'selected'; ?>>Highest amount</option>
-        </select>
+    <button type="submit">Apply</button>
+    <a href="incomes.php">Reset</a>
 
-        <button type="submit">Apply</button>
-        <a href="incomes.php">Reset</a>
+</form>
 
-    </form>
+<h2>Income List</h2>
 
-    <h2>Income List</h2>
+<?php foreach ($incomes as $income): ?>
 
-    <?php foreach ($incomes as $income): ?>
+    <div>
+        <h3><?php echo htmlspecialchars($income['description']); ?></h3>
+        <p>Amount: <?php echo htmlspecialchars($income['amount']); ?> DH</p>
+        <p>Date: <?php echo htmlspecialchars($income['transaction_date']); ?></p>
+        <p>Category: <?php echo htmlspecialchars($income['category_name']); ?></p>
 
-        <div>
-            <h3><?php echo htmlspecialchars($income['description']); ?></h3>
-            <p>Amount: <?php echo htmlspecialchars($income['amount']); ?> DH</p>
-            <p>Date: <?php echo htmlspecialchars($income['transaction_date']); ?></p>
-            <p>Category: <?php echo htmlspecialchars($income['category_name']); ?></p>
+        <a href="transaction_form.php?id=<?php echo $income['id']; ?>">Edit</a>
+        <a href="transaction_delete.php?id=<?php echo $income['id']; ?>&type=income">Delete</a>
+    </div>
 
-            <a href="transaction_form.php?id=<?php echo $income['id']; ?>">Edit</a>
-            <a href="transaction_delete.php?id=<?php echo $income['id']; ?>&type=income">Delete</a>
-        </div>
+<?php endforeach; ?>
 
-    <?php endforeach; ?>
-
-</body>
-</html>
+<?php require_once 'includes/footer.php'; ?>
