@@ -33,6 +33,7 @@ $expenses = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <p>Amount: <?php echo htmlspecialchars($expense['amount']); ?> DH</p>
             <p>Date: <?php echo htmlspecialchars($expense['transaction_date']); ?></p>
             <a href="transaction_form.php?id=<?php echo $expense['id']; ?>">Edit</a>
+            <a href="transaction_delete.php?id=<?php echo $expense['id']; ?>&type=expense">Delete</a>
         </div>
 
     <?php endforeach; ?>
