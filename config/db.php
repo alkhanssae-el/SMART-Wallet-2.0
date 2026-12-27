@@ -2,8 +2,8 @@
 
 $host = 'mysql';
 $dbname = 'money_tracker';
-$username = 'root';
-$password = 'root';
+$username = 'student';
+$password = 'student';
 
 try {
     $pdo = new PDO(
